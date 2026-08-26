@@ -68,6 +68,9 @@ async function analyzeSentiment() {
         body: JSON.stringify({ review: review })
     });
 
+    const text = await response.text();
+    console.log(text); // See what’s actually coming back
+
 
 
 
