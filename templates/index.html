@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Movie Sentiment Analysis</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+</head>
+
+<body>
+
+    <!-- Main Container -->
+
+    <div class="container">
+
+        <!-- Header -->
+
+        <header class="header">
+
+            <h1>🎬 Movie Sentiment Analysis</h1>
+
+            <p>
+                AI-powered sentiment analysis using NLP and LSTM
+            </p>
+
+        </header>
+
+
+        <!-- Review Section -->
+
+        <main class="review-section">
+
+            <label for="review">
+                Enter your movie review
+            </label>
+
+            <textarea
+                id="review"
+                placeholder="Example: I really loved this movie. The story was amazing and the actors were fantastic..."
+            ></textarea>
+
+
+            <!-- Character Count -->
+
+            <div class="character-count">
+
+                <span id="characterCount">
+                    0
+                </span>
+
+                characters
+
+            </div>
+
+
+            <!-- Analyze Button -->
+
+            <button
+                id="analyzeBtn"
+                onclick="analyzeSentiment()"
+            >
+
+                Analyze Sentiment
+
+            </button>
+
+
+            <!-- Loading -->
+
+            <div
+                id="loading"
+                class="loading hidden"
+            >
+
+                Analyzing review...
+
+            </div>
+
+
+            <!-- Error Message -->
+
+            <div
+                id="errorMessage"
+                class="error hidden"
+            ></div>
+
+
+            <!-- Result -->
+
+            <div
+                id="result"
+                class="result hidden"
+            >
+
+                <h2>Prediction Result</h2>
+
+
+                <!-- Sentiment -->
+
+                <div class="sentiment-box">
+
+                    <span class="result-label">
+                        Sentiment
+                    </span>
+
+                    <span
+                        id="sentiment"
+                        class="sentiment"
+                    >
+                    </span>
+
+                </div>
+
+
+                <!-- Confidence -->
+
+                <div class="confidence-section">
+
+                    <div class="confidence-header">
+
+                        <span>
+                            Confidence
+                        </span>
+
+                        <span id="confidence">
+                            0%
+                        </span>
+
+                    </div>
+
+
+                    <div class="progress-bar">
+
+                        <div
+                            id="confidenceBar"
+                            class="progress"
+                        ></div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </main>
+
+
+        <!-- Footer -->
+
+        <footer>
+
+            <p>
+                Built using NLP • Word Embedding • LSTM • Flask
+            </p>
+
+        </footer>
+
+    </div>
+
+
+    <!-- JavaScript -->
+
+    <script
+        src="{{ url_for('static', filename='js/script.js') }}"
+    ></script>
+
+</body>
+
+</html>

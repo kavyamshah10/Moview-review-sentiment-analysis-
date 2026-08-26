@@ -1,0 +1,11 @@
+Flask
+tensorflow
+numpy
+pandas
+scikit-learn
+nltk
+beautifulsoup4
+contractions
+matplotlib
+seaborn
+gunicorn
