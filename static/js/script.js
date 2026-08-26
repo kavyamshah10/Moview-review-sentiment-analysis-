@@ -62,21 +62,13 @@ async function analyzeSentiment() {
 
     try {
 
-        // Send review to Flask backend
+        const response = await fetch("https://your-flask-service.onrender.com/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ review: review })
+    });
 
-        const response = await fetch("/predict", {
 
-            method: "POST",
-
-            headers: {
-                "Content-Type": "application/json"
-            },
-
-            body: JSON.stringify({
-                review: review
-            })
-
-        });
 
 
         const data = await response.json();
