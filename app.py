@@ -1,11 +1,3 @@
-import os
-
-# Force TensorFlow to use CPU
-os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
-
-# Reduce TensorFlow log messages
-os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
-
 from flask import Flask, render_template, request, jsonify
 
 import re
@@ -27,15 +19,6 @@ from tensorflow.keras.preprocessing.sequence import pad_sequences
 # --------------------------------------------------
 
 app = Flask(__name__)
-@app.errorhandler(Exception)
-def handle_exception(error):
-
-    print("ERROR:", error)
-
-    return jsonify({
-        "error": str(error)
-    }), 500
-
 
 
 # --------------------------------------------------
@@ -156,95 +139,75 @@ def home():
 @app.route("/predict", methods=["POST"])
 def predict():
 
-    try:
+    data = request.get_json()
 
-        data = request.get_json(silent=True)
+    review = data.get("review", "").strip()
 
-        if not data:
-            return jsonify({
-                "error": "Invalid JSON request."
-            }), 400
-
-        review = data.get("review", "").strip()
-
-        # Check empty input
-        if not review:
-            return jsonify({
-                "error": "Please enter a movie review."
-            }), 400
-
-        print("Received review:", review)
-
-        # ----------------------------------------------
-        # Same preprocessing used during training
-        # ----------------------------------------------
-
-        clean_review = preprocess_text(review)
-
-        print("Clean review:", clean_review)
-
-        # ----------------------------------------------
-        # Same tokenizer used during training
-        # ----------------------------------------------
-
-        sequence = tokenizer.texts_to_sequences(
-            [clean_review]
-        )
-
-        # ----------------------------------------------
-        # Same padding used during training
-        # ----------------------------------------------
-
-        padded_sequence = pad_sequences(
-            sequence,
-            maxlen=MAX_LENGTH,
-            padding="post",
-            truncating="post"
-        )
-
-        # ----------------------------------------------
-        # LSTM Prediction
-        # ----------------------------------------------
-
-        probability = model.predict(
-            padded_sequence,
-            verbose=0
-        )[0][0]
-
-        probability = float(probability)
-
-        print("Probability:", probability)
-
-        # ----------------------------------------------
-        # Sentiment
-        # ----------------------------------------------
-
-        if probability >= 0.5:
-
-            sentiment = "Positive"
-            confidence = probability * 100
-
-        else:
-
-            sentiment = "Negative"
-            confidence = (1 - probability) * 100
-
-        # ----------------------------------------------
-        # Return Result
-        # ----------------------------------------------
-
+    # Check empty input
+    if not review:
         return jsonify({
-            "sentiment": sentiment,
-            "confidence": round(confidence, 2)
-        })
+            "error": "Please enter a movie review."
+        }), 400
 
-    except Exception as error:
+    # ----------------------------------------------
+    # Same preprocessing used during training
+    # ----------------------------------------------
 
-        print("Prediction Error:", error)
+    clean_review = preprocess_text(review)
 
-        return jsonify({
-            "error": str(error)
-        }), 500
+    # ----------------------------------------------
+    # Same tokenizer used during training
+    # ----------------------------------------------
+
+    sequence = tokenizer.texts_to_sequences(
+        [clean_review]
+    )
+
+    # ----------------------------------------------
+    # Same padding used during training
+    # ----------------------------------------------
+
+    padded_sequence = pad_sequences(
+        sequence,
+        maxlen=MAX_LENGTH,
+        padding="post",
+        truncating="post"
+    )
+
+    # ----------------------------------------------
+    # LSTM Prediction
+    # ----------------------------------------------
+
+    probability = model.predict(
+        padded_sequence,
+        verbose=0
+    )[0][0]
+
+    # ----------------------------------------------
+    # Sentiment
+    # ----------------------------------------------
+
+    if probability >= 0.5:
+
+        sentiment = "Positive"
+
+        confidence = probability * 100
+
+    else:
+
+        sentiment = "Negative"
+
+        confidence = (1 - probability) * 100
+
+
+    # ----------------------------------------------
+    # Return Result
+    # ----------------------------------------------
+
+    return jsonify({
+        "sentiment": sentiment,
+        "confidence": round(float(confidence), 2)
+    })
 
 
 # --------------------------------------------------
