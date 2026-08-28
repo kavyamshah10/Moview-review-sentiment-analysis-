@@ -62,7 +62,9 @@ async function analyzeSentiment() {
 
     try {
 
+        // ----------------------------------------------
         // Send review to Flask backend
+        // ----------------------------------------------
 
         const response = await fetch("/predict", {
 
@@ -79,10 +81,41 @@ async function analyzeSentiment() {
         });
 
 
-        const data = await response.json();
+        // ----------------------------------------------
+        // Safely read server response
+        // ----------------------------------------------
+
+        const contentType =
+            response.headers.get("content-type");
+
+        let data;
 
 
+        if (
+            contentType &&
+            contentType.includes("application/json")
+        ) {
+
+            data = await response.json();
+
+        } else {
+
+            const text = await response.text();
+
+            console.error(
+                "Server returned non-JSON response:",
+                text
+            );
+
+            throw new Error(
+                "Server returned an unexpected response. Please check the Render logs."
+            );
+        }
+
+
+        // ----------------------------------------------
         // Handle backend error
+        // ----------------------------------------------
 
         if (!response.ok) {
 
@@ -93,34 +126,60 @@ async function analyzeSentiment() {
         }
 
 
+        // ----------------------------------------------
         // Get prediction
+        // ----------------------------------------------
 
         const predictedSentiment =
             data.sentiment;
 
         const predictedConfidence =
-            data.confidence;
+            Number(data.confidence);
 
 
+        // ----------------------------------------------
+        // Validate response
+        // ----------------------------------------------
+
+        if (
+            !predictedSentiment ||
+            Number.isNaN(predictedConfidence)
+        ) {
+
+            throw new Error(
+                "Invalid prediction received from server."
+            );
+
+        }
+
+
+        // ----------------------------------------------
         // Display sentiment
+        // ----------------------------------------------
 
         sentiment.textContent =
             predictedSentiment;
 
 
+        // ----------------------------------------------
         // Display confidence
+        // ----------------------------------------------
 
         confidence.textContent =
             predictedConfidence + "%";
 
 
+        // ----------------------------------------------
         // Set confidence bar
+        // ----------------------------------------------
 
         confidenceBar.style.width =
             predictedConfidence + "%";
 
 
+        // ----------------------------------------------
         // Sentiment styling
+        // ----------------------------------------------
 
         sentiment.classList.remove(
             "positive",
@@ -139,7 +198,9 @@ async function analyzeSentiment() {
         }
 
 
+        // ----------------------------------------------
         // Show result
+        // ----------------------------------------------
 
         result.classList.remove("hidden");
 
@@ -147,6 +208,11 @@ async function analyzeSentiment() {
 
 
     catch (error) {
+
+        console.error(
+            "Prediction error:",
+            error
+        );
 
         errorMessage.textContent =
             error.message;
@@ -161,6 +227,7 @@ async function analyzeSentiment() {
         // Hide loading
 
         loading.classList.add("hidden");
+
 
         // Enable button
 
