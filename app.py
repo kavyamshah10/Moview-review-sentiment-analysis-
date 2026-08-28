@@ -1,5 +1,9 @@
 import os
 
+# Force TensorFlow to use CPU
+os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
+
+# Reduce TensorFlow log messages
 os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
 
 from flask import Flask, render_template, request, jsonify
